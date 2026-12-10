@@ -8,8 +8,15 @@ RUN npm ci --omit=dev && npm cache clean --force
 FROM node:22-alpine
 ENV NODE_ENV=production \
     PORT=3000
-WORKDIR /app
 
+# The app runs with plain `node`, so npm, npx, corepack and yarn aren't needed
+# at runtime. Removing them shrinks the image and its attack surface (the
+# Trivy image scan flagged CVEs in npm's bundled dependencies).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
+
+WORKDIR /app
 COPY --from=deps --chown=node:node /app/node_modules ./node_modules
 COPY --chown=node:node package.json server.js ./
 COPY --chown=node:node src ./src
