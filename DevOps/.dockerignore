@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log
+coverage
+.git
+.github
+terraform
+ansible
+k8s
+argocd
+test
+*.md
+Jenkinsfile
+.gitlab-ci.yml
+azure-pipelines.yml

@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: devops-lab-dev
+resources:
+  - namespace.yaml
+  - ../../base
+labels:
+  - pairs:
+      environment: dev
+# The CI pipeline updates this tag on every merge to master (GitOps).
+# Argo CD sees the commit and syncs the cluster to match.
+images:
+  - name: ghcr.io/luecar/devops
+    newTag: latest

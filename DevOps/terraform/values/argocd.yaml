@@ -1,0 +1,9 @@
+# Minimal, single-replica Argo CD for a local lab.
+dex:
+  enabled: false
+notifications:
+  enabled: false
+configs:
+  params:
+    # TLS is terminated by port-forward locally; keep the server simple.
+    server.insecure: true

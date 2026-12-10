@@ -1,0 +1,140 @@
+---
+# Prepares an Ubuntu host (VM, on-prem server, or WSL2) to run the lab:
+# Docker, kubectl, kind, Terraform and Helm.
+#
+# Usage:
+#   ansible-playbook -i ansible/inventory.ini ansible/playbook.yml --ask-become-pass
+- name: Provision DevOps lab workstation
+  hosts: lab
+  become: true
+
+  vars:
+    kubectl_version: "v1.31.0"
+    kind_version: "v0.24.0"
+    helm_version: "v3.16.2"
+    lab_user: "{{ ansible_env.SUDO_USER | default(ansible_user_id) }}"
+
+  pre_tasks:
+    - name: Ensure this is a Debian/Ubuntu host
+      ansible.builtin.assert:
+        that: ansible_os_family == "Debian"
+        fail_msg: "This playbook supports Debian/Ubuntu hosts only."
+
+  tasks:
+    - name: Install base packages
+      ansible.builtin.apt:
+        name: [ca-certificates, curl, gnupg, unzip, git, jq]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Ensure apt keyring directory exists
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    # ---- Docker ----
+    - name: Add Docker GPG key
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Add Docker apt repository
+      ansible.builtin.apt_repository:
+        repo: >-
+          deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc]
+          https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable
+        filename: docker
+        state: present
+
+    - name: Install Docker Engine
+      ansible.builtin.apt:
+        name: [docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin]
+        state: present
+        update_cache: true
+
+    - name: Add lab user to the docker group
+      ansible.builtin.user:
+        name: "{{ lab_user }}"
+        groups: docker
+        append: true
+
+    - name: Ensure Docker is running
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    # ---- HashiCorp Terraform ----
+    - name: Add HashiCorp GPG key
+      ansible.builtin.get_url:
+        url: https://apt.releases.hashicorp.com/gpg
+        dest: /etc/apt/keyrings/hashicorp.asc
+        mode: "0644"
+
+    - name: Add HashiCorp apt repository
+      ansible.builtin.apt_repository:
+        repo: >-
+          deb [arch=amd64 signed-by=/etc/apt/keyrings/hashicorp.asc]
+          https://apt.releases.hashicorp.com {{ ansible_distribution_release }} main
+        filename: hashicorp
+        state: present
+
+    - name: Install Terraform
+      ansible.builtin.apt:
+        name: terraform
+        state: present
+        update_cache: true
+
+    # ---- Kubernetes CLIs (single binaries) ----
+    - name: Install kubectl
+      ansible.builtin.get_url:
+        url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl"
+        dest: /usr/local/bin/kubectl
+        mode: "0755"
+
+    - name: Install kind
+      ansible.builtin.get_url:
+        url: "https://kind.sigs.k8s.io/dl/{{ kind_version }}/kind-linux-amd64"
+        dest: /usr/local/bin/kind
+        mode: "0755"
+
+    - name: Check installed Helm version
+      ansible.builtin.command: helm version --short
+      register: helm_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install Helm
+      when: helm_version not in (helm_check.stdout | default(''))
+      block:
+        - name: Download Helm
+          ansible.builtin.unarchive:
+            src: "https://get.helm.sh/helm-{{ helm_version }}-linux-amd64.tar.gz"
+            dest: /tmp
+            remote_src: true
+
+        - name: Move Helm binary into PATH
+          ansible.builtin.copy:
+            src: /tmp/linux-amd64/helm
+            dest: /usr/local/bin/helm
+            mode: "0755"
+            remote_src: true
+
+  post_tasks:
+    - name: Show tool versions
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - docker --version
+        - terraform -version
+        - kubectl version --client
+        - kind version
+        - helm version --short
+      register: versions
+      changed_when: false
+
+    - name: Summary
+      ansible.builtin.debug:
+        msg: "{{ versions.results | map(attribute='stdout_lines') | map('first') | list }}"

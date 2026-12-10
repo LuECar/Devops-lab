@@ -1,0 +1,44 @@
+# Azure DevOps equivalent of the GitHub Actions pipeline.
+trigger:
+  branches:
+    include: [master, main]
+
+pr:
+  branches:
+    include: [master, main]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  imageName: devops-lab
+  tag: $(Build.SourceVersion)
+
+stages:
+  - stage: Test
+    jobs:
+      - job: UnitTests
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "22.x"
+            displayName: Install Node.js
+          - script: npm ci
+            displayName: npm ci
+          - script: npm test
+            displayName: Run tests
+
+  - stage: Build
+    dependsOn: Test
+    jobs:
+      - job: Docker
+        steps:
+          - script: docker build -t $(imageName):$(tag) .
+            displayName: Build image
+          - script: |
+              docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                aquasec/trivy:latest image --severity CRITICAL,HIGH \
+                --ignore-unfixed --exit-code 1 $(imageName):$(tag)
+            displayName: Trivy image scan
+          # To publish, add a Docker@2 task with a service connection to
+          # your registry (ACR, GHCR, Docker Hub).

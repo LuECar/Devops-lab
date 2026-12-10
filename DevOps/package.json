@@ -1,0 +1,29 @@
+{
+  "name": "devops-lab",
+  "version": "1.0.0",
+  "description": "Node.js service with a full DevOps toolchain: GitHub Actions, Docker, Trivy, Terraform, Kubernetes, Argo CD and Ansible.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "jest --coverage"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": ["devops", "kubernetes", "argocd", "terraform", "github-actions"],
+  "author": "Luis Carmona",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "coverageThreshold": {
+      "global": { "lines": 80 }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Documented risk acceptances for Trivy (reviewed exceptions, not silent skips).
+
+# KSV-0125 "untrusted registry": ghcr.io/luecar is this project's own registry.
+# In a company setting, enforce an allow-list with an admission policy
+# (Kyverno / OPA Gatekeeper) instead of ignoring this.
+KSV-0125
