@@ -1,6 +1,6 @@
 # DevOps Lab: GitHub Actions → GHCR → Argo CD → Kubernetes
 
-[![CI/CD](https://github.com/LuECar/DevOps/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/LuECar/DevOps/actions/workflows/ci-cd.yml)
+[![CI/CD](https://github.com/LuECar/Devops-lab/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/LuECar/Devops-lab/actions/workflows/ci-cd.yml)
 
 An end-to-end delivery platform for a small Node.js service. It covers the full path from commit to a running workload on Kubernetes: CI with security gates, container publishing, infrastructure-as-code, configuration management, and pull-based GitOps deployment.
 
@@ -24,7 +24,7 @@ flowchart LR
     ci --> iac[terraform validate · kubeconform · ansible syntax]
     ci --> sec[Trivy: deps · secrets · misconfig]
     t & iac & sec --> build[Build image → Trivy image gate → smoke test]
-    build -->|merge to master| ghcr[(GHCR)]
+    build -->|merge to main| ghcr[(GHCR)]
     build -->|bump tag in k8s/overlays/dev| git[(Git: desired state)]
     git -->|pull & sync| argo[Argo CD]
     argo --> k8s[Kubernetes cluster]
@@ -32,7 +32,7 @@ flowchart LR
 ```
 
 1. **Pull request:** tests (80% line-coverage gate), Terraform fmt/validate, Kubernetes schema validation, Ansible syntax check, Trivy filesystem scan, image build, Trivy image scan, and a container smoke test. Nothing is pushed.
-2. **Merge to `master`:** the image is pushed to GHCR as `sha-<commit>` and `latest`, with SBOM and provenance attestations.
+2. **Merge to `main`:** the image is pushed to GHCR as `sha-<commit>` and `latest`, with SBOM and provenance attestations.
 3. **GitOps promotion:** the pipeline commits the new tag to `k8s/overlays/dev/kustomization.yaml`. Argo CD detects the commit and syncs the cluster. CI never holds cluster credentials.
 4. **Rollback** = `git revert` of the promotion commit. Argo CD syncs back to the previous version.
 

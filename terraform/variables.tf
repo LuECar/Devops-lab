@@ -30,11 +30,11 @@ variable "argocd_chart_version" {
 variable "app_repo_url" {
   description = "Git repository Argo CD watches."
   type        = string
-  default     = "https://github.com/LuECar/DevOps.git"
+  default     = "https://github.com/LuECar/Devops-lab.git"
 }
 
 variable "app_target_revision" {
   description = "Branch Argo CD tracks."
   type        = string
-  default     = "master"
+  default     = "main"
 }

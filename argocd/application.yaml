@@ -8,8 +8,8 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/LuECar/DevOps.git
-    targetRevision: master
+    repoURL: https://github.com/LuECar/Devops-lab.git
+    targetRevision: main
     path: k8s/overlays/dev
   destination:
     server: https://kubernetes.default.svc

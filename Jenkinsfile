@@ -43,7 +43,7 @@ pipeline {
         }
 
         stage('Deploy') {
-            when { branch 'master' }
+            when { branch 'main' }
             steps {
                 echo "Deployment is GitOps-driven: Argo CD syncs k8s/overlays/dev."
             }

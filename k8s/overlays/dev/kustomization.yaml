@@ -7,7 +7,7 @@ resources:
 labels:
   - pairs:
       environment: dev
-# The CI pipeline updates this tag on every merge to master (GitOps).
+# The CI pipeline updates this tag on every merge to main (GitOps).
 # Argo CD sees the commit and syncs the cluster to match.
 images:
   - name: ghcr.io/luecar/devops
