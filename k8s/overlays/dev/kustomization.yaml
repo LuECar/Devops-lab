@@ -11,4 +11,4 @@ labels:
 # Argo CD sees the commit and syncs the cluster to match.
 images:
   - name: ghcr.io/luecar/devops
-    newTag: latest
+    newTag: sha-d70a382
